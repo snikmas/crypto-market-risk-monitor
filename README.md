@@ -119,12 +119,6 @@ pytest
 python -m compileall src app.py
 ```
 
-## Public Docs
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Data Card](docs/DATA_CARD.md)
-- [Model Card](docs/MODEL_CARD.md)
-
 ## Limitations
 
 - This is a risk monitor, not a trading bot.
