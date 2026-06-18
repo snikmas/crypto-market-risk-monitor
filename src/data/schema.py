@@ -1,7 +1,8 @@
-{
-  "volatility_threshold": 0.5,
-  "spike_threshold": 0.3,
-  "features": [
+RAW_COLUMNS = ["symbol", "timestamp", "open", "high", "low", "close", "volume"]
+
+DEFAULT_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
+
+FEATURE_COLUMNS = [
     "open",
     "high",
     "low",
@@ -21,8 +22,7 @@
     "distance_ma_50",
     "hour",
     "hour_sin",
-    "hour_cos"
-  ],
-  "model_type": "XGBoost",
-  "training_date": "2026-02-11 15:57:16.193589"
-}
+    "hour_cos",
+]
+
+TARGET_COLUMNS = ["target_volatility_regime", "target_spike_risk"]

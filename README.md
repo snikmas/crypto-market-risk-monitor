@@ -1,68 +1,137 @@
-# Crypto Price Spike Detection System
+# Crypto Market Risk Monitor
 
-ML-based early warning system for cryptocurrency price volatility and spikes. Uses hourly OHLCV data to predict high-volatility periods and extreme price movements.
+Small ML dashboard for checking **crypto market risk** from free Binance public data.
 
-## Setup
+It does not say "buy" or "sell". It also does not try to predict the exact future price.
+
+It does this:
+
+- downloads free Binance `1h` OHLCV candles
+- builds technical features with pandas
+- creates next-hour volatility/spike-risk labels
+- compares simple models with XGBoost
+- saves the validation winner
+- shows latest risk status in a Streamlit dashboard
+
+## Data Source
+
+Chosen source: **Binance public market data**.
+
+No API key is required for the planned version.
+
+Default assets:
+
+- `BTCUSDT`
+- `ETHUSDT`
+- `SOLUSDT`
+- `BNBUSDT`
+
+Default interval:
+
+- `1h`
+
+## Quick Start
 
 ```bash
-python -m venv myvenv
+python3 -m venv myvenv
 source myvenv/bin/activate
 pip install -r requirements.txt
 ```
 
-Copy the example env file and fill in your credentials:
+Build data, features, models, and dashboard:
+
 ```bash
-cp config/.env.example config/.env
+python -m src.data.fetch_binance
+python -m src.features.build
+python -m src.models.train
+streamlit run app.py
 ```
 
-You need a PostgreSQL database and a [CoinDesk API key](https://developers.coindesk.com).
+## Pipeline
 
-## Usage
+```text
+Binance public 1h candles
+    -> normalize OHLCV schema
+    -> build features
+    -> create next-hour risk labels
+    -> chronological train/validation/test split
+    -> compare majority baseline, logistic regression, XGBoost
+    -> save selected models and reports
+    -> Streamlit dashboard
+```
+
+## What The App Shows
+
+- current market risk table
+- risk status per asset
+- spike-risk probability
+- volatility-regime probability
+- recent price chart
+- historical risk score
+- selected model per target
+
+## Commands
+
+Fetch default Binance sample:
 
 ```bash
-# 1. Create the database table (run once)
-python -m src.data.setup_db
+python -m src.data.fetch_binance
+```
 
-# 2. Fetch hourly OHLCV data from CoinDesk and store in PostgreSQL
-python -m src.data.database
+Fetch a custom sample:
 
-# 3. Generate features from DB data (saves to data/processed/)
-python -m src.models.features
+```bash
+python -m src.data.fetch_binance --symbols BTCUSDT ETHUSDT --interval 1h --start 2024-01 --end 2024-12
+```
 
-# 4. Train models (saves to models/)
+Build features:
+
+```bash
+python -m src.features.build
+```
+
+Train models:
+
+```bash
 python -m src.models.train
 ```
 
-## Data
+Run dashboard:
 
-- **Source:** CoinDesk API (hourly OHLCV)
-- **Coins:** BTC, ETH, USDT, BNB, DOGE, ADA, SOL
-- **Samples:** ~66,000 after preprocessing
-- **Features:** 20 technical indicators — returns (1h, 24h, 7d, log), volatility (24h, 7d, 30d + lag), volume ratio, MA(50) distance, cyclical hour encoding
+```bash
+streamlit run app.py
+```
 
-## Models
+## Generated Files
 
-Both models use XGBoost with `scale_pos_weight` for class imbalance. Data is split chronologically (60/20/20 train/val/test) to avoid time-series leakage.
+- `data/sample/crypto_1h.parquet`
+- `data/processed/features.parquet`
+- `models/config.json`
+- `models/volatility_regime_model.joblib`
+- `models/spike_risk_model.joblib`
+- `reports/metrics.json`
+- `reports/model_report.md`
 
-### Volatility Regime Predictor
-- **Target:** Next hour in top 25% volatile hours (rolling 7-day window)
-- **Threshold:** 0.5
-- **Test performance:** Recall 35%, Precision 38%, F1 36%
+## Validation
 
-### Spike Detector
-- **Target:** Next hour in top 10% extreme price moves (rolling 30-day window)
-- **Threshold:** 0.3 (tuned for recall — missing a spike is costlier than a false alarm)
-- **Test performance:** Recall 67%, Precision 17%, F1 27%
+```bash
+pytest
+python -m compileall src app.py
+```
+
+## Public Docs
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data Card](docs/DATA_CARD.md)
+- [Model Card](docs/MODEL_CARD.md)
 
 ## Limitations
 
-- Technical indicators alone are insufficient for predicting news-driven spikes
-- High false positive rate on spike detection due to low threshold
-- Not suitable for standalone automated trading
+- This is a risk monitor, not a trading bot.
+- It uses OHLCV only, not news/order-book/funding/on-chain data.
+- False warnings and missed risk events are expected.
+- Model quality depends on the selected data range and target definition.
 
-## Future Work
+## CV Description
 
-- News sentiment analysis features
-- Order book depth data
-- Model ensembling
-- Real-time deployment with monitoring
+Built a multi-asset crypto market-risk dashboard using free Binance hourly OHLCV data, pandas, scikit-learn, XGBoost, and Streamlit. Implemented data ingestion, time-series feature engineering, chronological validation, model comparison, alert-threshold tuning, and reproducible reports.

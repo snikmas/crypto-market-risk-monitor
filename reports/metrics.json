@@ -1,0 +1,372 @@
+{
+  "features_path": "data/processed/features.parquet",
+  "feature_columns": [
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "return_1h",
+    "return_24h",
+    "return_7d",
+    "log_return",
+    "volatility_24h",
+    "volatility_7d",
+    "volatility_30d",
+    "volatility_lag_24h",
+    "volume_ma_24h",
+    "volume_ratio",
+    "ma_50",
+    "distance_ma_50",
+    "hour",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "splits": {
+    "train_rows": 19351,
+    "validation_rows": 6450,
+    "test_rows": 6451
+  },
+  "targets": {
+    "target_volatility_regime": {
+      "display_name": "Volatility Regime",
+      "model_file": "models/volatility_regime_model.joblib",
+      "selected_model": "xgboost",
+      "selected_threshold": 0.5200000000000001,
+      "validation": {
+        "threshold": 0.5200000000000001,
+        "precision": 0.37990654205607477,
+        "recall": 0.5021618282890673,
+        "f1": 0.432561851556265,
+        "roc_auc": 0.6646994542785175,
+        "pr_auc": 0.40079882858659127,
+        "confusion_matrix": [
+          [
+            3504,
+            1327
+          ],
+          [
+            806,
+            813
+          ]
+        ],
+        "positive_rate": 0.25100775193798447
+      },
+      "test": {
+        "threshold": 0.5200000000000001,
+        "precision": 0.3701167942005638,
+        "recall": 0.5690402476780185,
+        "f1": 0.4485114690092728,
+        "roc_auc": 0.6836594478460054,
+        "pr_auc": 0.42610788156996415,
+        "confusion_matrix": [
+          [
+            3272,
+            1564
+          ],
+          [
+            696,
+            919
+          ]
+        ],
+        "positive_rate": 0.2503487831343978
+      },
+      "leaderboard": {
+        "majority_class": {
+          "threshold": 0.05,
+          "validation": {
+            "threshold": 0.05,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.5,
+            "pr_auc": 0.25100775193798447,
+            "confusion_matrix": [
+              [
+                4831,
+                0
+              ],
+              [
+                1619,
+                0
+              ]
+            ],
+            "positive_rate": 0.25100775193798447
+          },
+          "test": {
+            "threshold": 0.05,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.5,
+            "pr_auc": 0.2503487831343978,
+            "confusion_matrix": [
+              [
+                4836,
+                0
+              ],
+              [
+                1615,
+                0
+              ]
+            ],
+            "positive_rate": 0.2503487831343978
+          }
+        },
+        "logistic_regression": {
+          "threshold": 0.5200000000000001,
+          "validation": {
+            "threshold": 0.5200000000000001,
+            "precision": 0.3675908221797323,
+            "recall": 0.4749845583693638,
+            "f1": 0.4144435462139585,
+            "roc_auc": 0.6412242122211285,
+            "pr_auc": 0.37594809889828623,
+            "confusion_matrix": [
+              [
+                3508,
+                1323
+              ],
+              [
+                850,
+                769
+              ]
+            ],
+            "positive_rate": 0.25100775193798447
+          },
+          "test": {
+            "threshold": 0.5200000000000001,
+            "precision": 0.36139455782312924,
+            "recall": 0.5263157894736842,
+            "f1": 0.42853541719183263,
+            "roc_auc": 0.6625119396067164,
+            "pr_auc": 0.38093720894959426,
+            "confusion_matrix": [
+              [
+                3334,
+                1502
+              ],
+              [
+                765,
+                850
+              ]
+            ],
+            "positive_rate": 0.2503487831343978
+          }
+        },
+        "xgboost": {
+          "threshold": 0.5200000000000001,
+          "validation": {
+            "threshold": 0.5200000000000001,
+            "precision": 0.37990654205607477,
+            "recall": 0.5021618282890673,
+            "f1": 0.432561851556265,
+            "roc_auc": 0.6646994542785175,
+            "pr_auc": 0.40079882858659127,
+            "confusion_matrix": [
+              [
+                3504,
+                1327
+              ],
+              [
+                806,
+                813
+              ]
+            ],
+            "positive_rate": 0.25100775193798447
+          },
+          "test": {
+            "threshold": 0.5200000000000001,
+            "precision": 0.3701167942005638,
+            "recall": 0.5690402476780185,
+            "f1": 0.4485114690092728,
+            "roc_auc": 0.6836594478460054,
+            "pr_auc": 0.42610788156996415,
+            "confusion_matrix": [
+              [
+                3272,
+                1564
+              ],
+              [
+                696,
+                919
+              ]
+            ],
+            "positive_rate": 0.2503487831343978
+          }
+        }
+      },
+      "precision_recall_plot": "reports/target_volatility_regime_precision_recall.png"
+    },
+    "target_spike_risk": {
+      "display_name": "Spike Risk",
+      "model_file": "models/spike_risk_model.joblib",
+      "selected_model": "xgboost",
+      "selected_threshold": 0.5700000000000002,
+      "validation": {
+        "threshold": 0.5700000000000002,
+        "precision": 0.21458773784355178,
+        "recall": 0.37453874538745385,
+        "f1": 0.2728494623655914,
+        "roc_auc": 0.6994056467308072,
+        "pr_auc": 0.20160479206263932,
+        "confusion_matrix": [
+          [
+            5165,
+            743
+          ],
+          [
+            339,
+            203
+          ]
+        ],
+        "positive_rate": 0.08403100775193799
+      },
+      "test": {
+        "threshold": 0.5700000000000002,
+        "precision": 0.2567478604344964,
+        "recall": 0.4899497487437186,
+        "f1": 0.3369330453563715,
+        "roc_auc": 0.7248424927466689,
+        "pr_auc": 0.2737153374785496,
+        "confusion_matrix": [
+          [
+            4526,
+            1129
+          ],
+          [
+            406,
+            390
+          ]
+        ],
+        "positive_rate": 0.12339172221361029
+      },
+      "leaderboard": {
+        "majority_class": {
+          "threshold": 0.05,
+          "validation": {
+            "threshold": 0.05,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.5,
+            "pr_auc": 0.08403100775193799,
+            "confusion_matrix": [
+              [
+                5908,
+                0
+              ],
+              [
+                542,
+                0
+              ]
+            ],
+            "positive_rate": 0.08403100775193799
+          },
+          "test": {
+            "threshold": 0.05,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "roc_auc": 0.5,
+            "pr_auc": 0.12339172221361029,
+            "confusion_matrix": [
+              [
+                5655,
+                0
+              ],
+              [
+                796,
+                0
+              ]
+            ],
+            "positive_rate": 0.12339172221361029
+          }
+        },
+        "logistic_regression": {
+          "threshold": 0.5500000000000002,
+          "validation": {
+            "threshold": 0.5500000000000002,
+            "precision": 0.18667917448405252,
+            "recall": 0.3671586715867159,
+            "f1": 0.24751243781094528,
+            "roc_auc": 0.6639646161187407,
+            "pr_auc": 0.17405355077887796,
+            "confusion_matrix": [
+              [
+                5041,
+                867
+              ],
+              [
+                343,
+                199
+              ]
+            ],
+            "positive_rate": 0.08403100775193799
+          },
+          "test": {
+            "threshold": 0.5500000000000002,
+            "precision": 0.22806095638465582,
+            "recall": 0.5452261306532663,
+            "f1": 0.32160059281215264,
+            "roc_auc": 0.7113294145350981,
+            "pr_auc": 0.24951521059206117,
+            "confusion_matrix": [
+              [
+                4186,
+                1469
+              ],
+              [
+                362,
+                434
+              ]
+            ],
+            "positive_rate": 0.12339172221361029
+          }
+        },
+        "xgboost": {
+          "threshold": 0.5700000000000002,
+          "validation": {
+            "threshold": 0.5700000000000002,
+            "precision": 0.21458773784355178,
+            "recall": 0.37453874538745385,
+            "f1": 0.2728494623655914,
+            "roc_auc": 0.6994056467308072,
+            "pr_auc": 0.20160479206263932,
+            "confusion_matrix": [
+              [
+                5165,
+                743
+              ],
+              [
+                339,
+                203
+              ]
+            ],
+            "positive_rate": 0.08403100775193799
+          },
+          "test": {
+            "threshold": 0.5700000000000002,
+            "precision": 0.2567478604344964,
+            "recall": 0.4899497487437186,
+            "f1": 0.3369330453563715,
+            "roc_auc": 0.7248424927466689,
+            "pr_auc": 0.2737153374785496,
+            "confusion_matrix": [
+              [
+                4526,
+                1129
+              ],
+              [
+                406,
+                390
+              ]
+            ],
+            "positive_rate": 0.12339172221361029
+          }
+        }
+      },
+      "precision_recall_plot": "reports/target_spike_risk_precision_recall.png"
+    }
+  }
+}

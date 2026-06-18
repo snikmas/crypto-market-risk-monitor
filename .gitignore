@@ -1,9 +1,22 @@
 myvenv/
-text.md
-config/.env
+.venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.streamlit/
+
+# Local secrets and notes
+config/.env
 notes.txt
-*.parquet
-models/*.pkl
+text.md
 .vscode/
+
+# Generated ML artifacts
+data/processed/
+models/*.pkl
+models/*.joblib
+models/config.json
+reports/*.png
+
+# Local notes/instructions 
+docs/*
