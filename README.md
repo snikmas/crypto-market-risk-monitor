@@ -17,7 +17,7 @@ It does this:
 
 Chosen source: **Binance public market data**.
 
-No API key is required for the planned version.
+No API key is required for the default historical Binance archive path.
 
 Default assets:
 

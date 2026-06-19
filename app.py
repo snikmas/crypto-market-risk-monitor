@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from src.features.build import build_features, load_raw_ohlcv
-from src.models.predict import load_model_bundle, score_frame, score_latest
+from src.models.predict import load_model_bundle, score_frame
 from src.paths import MODELS_DIR, PROCESSED_FEATURES_PATH, SAMPLE_DATA_PATH
 
 
@@ -48,8 +48,12 @@ def main() -> None:
     try:
         features = load_features()
         bundle = load_model_bundle(MODELS_DIR)
-        scores = score_latest(features, bundle)
         history = score_frame(features, bundle)
+        scores = (
+            history.groupby("symbol").tail(1).sort_values("risk_score", ascending=False)
+            if not history.empty
+            else history
+        )
     except Exception as exc:
         show_setup_block()
         st.error(str(exc))

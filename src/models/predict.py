@@ -40,26 +40,31 @@ def _add_risk_status(scored: pd.DataFrame) -> pd.DataFrame:
 
 
 def score_frame(features: pd.DataFrame, bundle: dict) -> pd.DataFrame:
-    scoreable = features.dropna(subset=FEATURE_COLUMNS).sort_values(["symbol", "timestamp"])
-    rows = []
-    for _, row in scoreable.iterrows():
-        model_input = pd.DataFrame([row[FEATURE_COLUMNS].astype(float).to_dict()])
-        result = {
-            "symbol": row["symbol"],
-            "timestamp": int(row["timestamp"]),
-            "close": float(row["close"]),
-            "return_24h": float(row["return_24h"]),
-            "volatility_24h": float(row["volatility_24h"]),
-            "volume_ratio": float(row["volume_ratio"]),
-            "distance_ma_50": float(row["distance_ma_50"]),
-        }
-        for target, target_bundle in bundle["targets"].items():
-            probability = float(target_bundle["model"].predict_proba(model_input)[0, 1])
-            threshold = float(target_bundle["threshold"])
-            result[f"{target}_probability"] = probability
-            result[f"{target}_warning"] = probability >= threshold
-        rows.append(result)
-    return _add_risk_status(pd.DataFrame(rows))
+    scoreable = features.dropna(subset=FEATURE_COLUMNS).sort_values(["symbol", "timestamp"]).copy()
+    if scoreable.empty:
+        return pd.DataFrame()
+
+    model_input = scoreable[FEATURE_COLUMNS].astype(float)
+    scored = scoreable[
+        [
+            "symbol",
+            "timestamp",
+            "close",
+            "return_24h",
+            "volatility_24h",
+            "volume_ratio",
+            "distance_ma_50",
+        ]
+    ].copy()
+    scored["timestamp"] = scored["timestamp"].astype(int)
+
+    for target, target_bundle in bundle["targets"].items():
+        probabilities = target_bundle["model"].predict_proba(model_input)[:, 1]
+        threshold = float(target_bundle["threshold"])
+        scored[f"{target}_probability"] = probabilities
+        scored[f"{target}_warning"] = probabilities >= threshold
+
+    return _add_risk_status(scored)
 
 
 def score_latest(features: pd.DataFrame, bundle: dict) -> pd.DataFrame:
