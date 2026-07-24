@@ -7,7 +7,9 @@ import pytest
 
 @pytest.fixture
 def daily_ohlcv_factory():
-    def _make(symbols: tuple[str, ...] = ("BTC", "ETH"), days: int = 950) -> pd.DataFrame:
+    def _make(
+        symbols: tuple[str, ...] = ("BTC", "ETH"), days: int = 950
+    ) -> pd.DataFrame:
         rows = []
         start = 1_700_000_000
         for symbol_idx, symbol in enumerate(symbols):
@@ -36,7 +38,9 @@ def daily_ohlcv_factory():
 
 @pytest.fixture
 def hourly_ohlcv_factory():
-    def _make(symbols: tuple[str, ...] = ("BTCUSDT", "ETHUSDT"), hours: int = 950) -> pd.DataFrame:
+    def _make(
+        symbols: tuple[str, ...] = ("BTCUSDT", "ETHUSDT"), hours: int = 950
+    ) -> pd.DataFrame:
         rows = []
         start = 1_700_000_000
         for symbol_idx, symbol in enumerate(symbols):

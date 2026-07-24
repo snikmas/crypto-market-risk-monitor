@@ -10,9 +10,7 @@ from src.paths import PROCESSED_FEATURES_PATH, SAMPLE_DATA_PATH
 
 def load_raw_ohlcv(path: Path) -> pd.DataFrame:
     if not path.exists():
-        raise FileNotFoundError(
-            f"Missing raw OHLCV data: {path}."
-        )
+        raise FileNotFoundError(f"Missing raw OHLCV data: {path}.")
     if path.suffix == ".csv":
         data = pd.read_csv(path, encoding="utf-8-sig")
         if {"Start", "Open", "High", "Low", "Close", "Volume"}.issubset(data.columns):
@@ -69,14 +67,20 @@ def add_targets_for_symbol(group: pd.DataFrame) -> pd.DataFrame:
     volatility_threshold = abs_return.rolling(168, min_periods=168).quantile(0.75)
     spike_threshold = abs_return.rolling(720, min_periods=720).quantile(0.90)
 
-    df["target_volatility_regime"] = (next_abs_return > volatility_threshold).astype("Int64")
+    df["target_volatility_regime"] = (next_abs_return > volatility_threshold).astype(
+        "Int64"
+    )
     df["target_spike_risk"] = (next_abs_return > spike_threshold).astype("Int64")
-    df.loc[next_abs_return.isna(), ["target_volatility_regime", "target_spike_risk"]] = pd.NA
+    df.loc[
+        next_abs_return.isna(), ["target_volatility_regime", "target_spike_risk"]
+    ] = pd.NA
     return df
 
 
 def build_features(raw: pd.DataFrame) -> pd.DataFrame:
-    data = raw.sort_values(["symbol", "timestamp"]).drop_duplicates(["symbol", "timestamp"])
+    data = raw.sort_values(["symbol", "timestamp"]).drop_duplicates(
+        ["symbol", "timestamp"]
+    )
     featured = pd.concat(
         [add_features_for_symbol(group) for _, group in data.groupby("symbol")],
         ignore_index=True,
@@ -94,7 +98,9 @@ def save_features(features: pd.DataFrame, output: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build hourly crypto risk-monitoring features from OHLCV data.")
+    parser = argparse.ArgumentParser(
+        description="Build hourly crypto risk-monitoring features from OHLCV data."
+    )
     parser.add_argument("--input", type=Path, default=SAMPLE_DATA_PATH)
     parser.add_argument("--output", type=Path, default=PROCESSED_FEATURES_PATH)
     args = parser.parse_args()

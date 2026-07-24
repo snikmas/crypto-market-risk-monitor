@@ -9,7 +9,6 @@ import requests
 from src.data.schema import DEFAULT_SYMBOLS, RAW_COLUMNS
 from src.paths import SAMPLE_DATA_PATH
 
-
 BASE_URL = "https://data.binance.vision/data/spot/monthly/klines"
 KLINE_COLUMNS = [
     "open_time",
@@ -54,21 +53,27 @@ def fetch_month(symbol: str, interval: str, month: str) -> pd.DataFrame:
     return normalized[RAW_COLUMNS]
 
 
-def fetch_archive(symbols: list[str], interval: str, start: str, end: str, output: Path) -> pd.DataFrame:
+def fetch_archive(
+    symbols: list[str], interval: str, start: str, end: str, output: Path
+) -> pd.DataFrame:
     frames = []
     for symbol in symbols:
         for month in month_range(start, end):
             print(f"Downloading {symbol} {interval} {month}")
             frames.append(fetch_month(symbol, interval, month))
     data = pd.concat(frames, ignore_index=True)
-    data = data.sort_values(["symbol", "timestamp"]).drop_duplicates(["symbol", "timestamp"])
+    data = data.sort_values(["symbol", "timestamp"]).drop_duplicates(
+        ["symbol", "timestamp"]
+    )
     output.parent.mkdir(parents=True, exist_ok=True)
     data.to_parquet(output, index=False)
     return data
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Download free Binance public kline data.")
+    parser = argparse.ArgumentParser(
+        description="Download free Binance public kline data."
+    )
     parser.add_argument("--symbols", nargs="+", default=DEFAULT_SYMBOLS)
     parser.add_argument("--interval", default="1h")
     parser.add_argument("--start", default="2024-01")

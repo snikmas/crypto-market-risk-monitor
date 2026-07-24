@@ -1,0 +1,38 @@
+{
+  "feature_columns": [
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "return_1h",
+    "return_24h",
+    "return_7d",
+    "log_return",
+    "volatility_24h",
+    "volatility_7d",
+    "volatility_30d",
+    "volatility_lag_24h",
+    "volume_ma_24h",
+    "volume_ratio",
+    "ma_50",
+    "distance_ma_50",
+    "hour",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "targets": {
+    "target_volatility_regime": {
+      "model_file": "volatility_regime_model.joblib",
+      "selected_model": "xgboost",
+      "threshold": 0.5200000000000001,
+      "display_name": "Volatility Regime"
+    },
+    "target_spike_risk": {
+      "model_file": "spike_risk_model.joblib",
+      "selected_model": "xgboost",
+      "threshold": 0.5200000000000001,
+      "display_name": "Spike Risk"
+    }
+  }
+}

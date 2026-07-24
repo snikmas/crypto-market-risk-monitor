@@ -40,7 +40,11 @@ def _add_risk_status(scored: pd.DataFrame) -> pd.DataFrame:
 
 
 def score_frame(features: pd.DataFrame, bundle: dict) -> pd.DataFrame:
-    scoreable = features.dropna(subset=FEATURE_COLUMNS).sort_values(["symbol", "timestamp"]).copy()
+    scoreable = (
+        features.dropna(subset=FEATURE_COLUMNS)
+        .sort_values(["symbol", "timestamp"])
+        .copy()
+    )
     if scoreable.empty:
         return pd.DataFrame()
 

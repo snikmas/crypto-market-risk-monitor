@@ -3,7 +3,8 @@ myvenv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 
 # Local secrets and notes
 config/.env
@@ -11,12 +12,16 @@ notes.txt
 text.md
 .vscode/
 
-# Generated ML artifacts
+# Rebuildable local outputs. The small saved demo models and their config are
+# intentionally tracked so a fresh clone opens immediately.
 data/processed/
 models/*.pkl
-models/*.joblib
-models/config.json
 reports/*.png
 
-# Local notes/instructions 
+# Local planning
 docs/*
+!docs/ARCHITECTURE.md
+!docs/DATA_CARD.md
+!docs/MODEL_CARD.md
+PORTFOLIO_TODO.md
+.gstack/

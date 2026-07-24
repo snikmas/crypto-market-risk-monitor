@@ -12,9 +12,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
-    f1_score,
-    precision_recall_fscore_support,
     precision_recall_curve,
+    precision_recall_fscore_support,
     roc_auc_score,
 )
 from sklearn.pipeline import make_pipeline
@@ -72,10 +71,14 @@ def clean_training_frame(data: pd.DataFrame) -> pd.DataFrame:
     return clean.sort_values("timestamp").reset_index(drop=True)
 
 
-def chronological_split(data: pd.DataFrame, train_ratio: float = 0.6, validation_ratio: float = 0.2) -> SplitData:
+def chronological_split(
+    data: pd.DataFrame, train_ratio: float = 0.6, validation_ratio: float = 0.2
+) -> SplitData:
     n_rows = len(data)
     if n_rows < 100:
-        raise ValueError("Need at least 100 rows after feature cleanup for a meaningful split.")
+        raise ValueError(
+            "Need at least 100 rows after feature cleanup for a meaningful split."
+        )
     train_end = int(n_rows * train_ratio)
     validation_end = int(n_rows * (train_ratio + validation_ratio))
     return SplitData(
@@ -101,13 +104,15 @@ def make_xgb_model(y_train: pd.Series) -> XGBClassifier:
     )
 
 
-def choose_alert_threshold(y_true: pd.Series, probabilities: np.ndarray, max_alert_rate: float) -> float:
+def choose_alert_threshold(
+    y_true: pd.Series, probabilities: np.ndarray, max_alert_rate: float
+) -> float:
     best = {"threshold": 0.5, "f1": -1.0}
     for threshold in np.arange(0.05, 0.96, 0.01):
         predictions = (probabilities >= threshold).astype(int)
         if predictions.mean() > max_alert_rate:
             continue
-        precision, recall, f1, _ = precision_recall_fscore_support(
+        _, _, f1, _ = precision_recall_fscore_support(
             y_true, predictions, average="binary", zero_division=0
         )
         if f1 > best["f1"]:
@@ -115,13 +120,17 @@ def choose_alert_threshold(y_true: pd.Series, probabilities: np.ndarray, max_ale
     return best["threshold"]
 
 
-def evaluate_predictions(y_true: pd.Series, probabilities: np.ndarray, threshold: float) -> dict:
+def evaluate_predictions(
+    y_true: pd.Series, probabilities: np.ndarray, threshold: float
+) -> dict:
     predictions = (probabilities >= threshold).astype(int)
     precision, recall, f1, _ = precision_recall_fscore_support(
         y_true, predictions, average="binary", zero_division=0
     )
     roc_auc = roc_auc_score(y_true, probabilities) if y_true.nunique() > 1 else None
-    pr_auc = average_precision_score(y_true, probabilities) if y_true.nunique() > 1 else None
+    pr_auc = (
+        average_precision_score(y_true, probabilities) if y_true.nunique() > 1 else None
+    )
     return {
         "threshold": float(threshold),
         "precision": float(precision),
@@ -129,7 +138,9 @@ def evaluate_predictions(y_true: pd.Series, probabilities: np.ndarray, threshold
         "f1": float(f1),
         "roc_auc": None if roc_auc is None else float(roc_auc),
         "pr_auc": None if pr_auc is None else float(pr_auc),
-        "confusion_matrix": confusion_matrix(y_true, predictions, labels=[0, 1]).tolist(),
+        "confusion_matrix": confusion_matrix(
+            y_true, predictions, labels=[0, 1]
+        ).tolist(),
         "positive_rate": float(y_true.mean()),
     }
 
@@ -160,7 +171,9 @@ def make_candidate_models(x_train: pd.DataFrame, y_train: pd.Series) -> dict:
     return candidates
 
 
-def plot_precision_recall(target: str, y_true: pd.Series, probabilities: np.ndarray, output_dir: Path) -> str:
+def plot_precision_recall(
+    target: str, y_true: pd.Series, probabilities: np.ndarray, output_dir: Path
+) -> str:
     precision, recall, _ = precision_recall_curve(y_true, probabilities)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / f"{target}_precision_recall.png"
@@ -176,7 +189,9 @@ def plot_precision_recall(target: str, y_true: pd.Series, probabilities: np.ndar
     return project_relative(output_path)
 
 
-def train_target(target: str, splits: SplitData, models_dir: Path, reports_dir: Path) -> dict:
+def train_target(
+    target: str, splits: SplitData, models_dir: Path, reports_dir: Path
+) -> dict:
     config = TARGET_CONFIG[target]
     x_train = splits.train[FEATURE_COLUMNS]
     y_train = splits.train[target]
@@ -190,9 +205,15 @@ def train_target(target: str, splits: SplitData, models_dir: Path, reports_dir: 
     selected = {"name": None, "model": None, "threshold": 0.5, "validation_f1": -1.0}
     for name, candidate in candidates.items():
         validation_probabilities = predict_positive_probability(candidate, x_validation)
-        threshold = choose_alert_threshold(y_validation, validation_probabilities, config["max_alert_rate"])
-        validation_metrics = evaluate_predictions(y_validation, validation_probabilities, threshold)
-        test_metrics = evaluate_predictions(y_test, predict_positive_probability(candidate, x_test), threshold)
+        threshold = choose_alert_threshold(
+            y_validation, validation_probabilities, config["max_alert_rate"]
+        )
+        validation_metrics = evaluate_predictions(
+            y_validation, validation_probabilities, threshold
+        )
+        test_metrics = evaluate_predictions(
+            y_test, predict_positive_probability(candidate, x_test), threshold
+        )
         leaderboard[name] = {
             "threshold": threshold,
             "validation": validation_metrics,
@@ -234,7 +255,7 @@ def write_model_report(metrics: dict, output_path: Path) -> None:
         "This report evaluates alert-rate-constrained classifiers for market risk monitoring. It is not a trading backtest and should not be read as financial advice.",
         "",
     ]
-    for target, result in metrics["targets"].items():
+    for result in metrics["targets"].values():
         test = result["test"]
         lines.extend(
             [
@@ -245,8 +266,12 @@ def write_model_report(metrics: dict, output_path: Path) -> None:
                 f"- Test precision: `{test['precision']:.3f}`",
                 f"- Test recall: `{test['recall']:.3f}`",
                 f"- Test F1: `{test['f1']:.3f}`",
-                f"- Test PR-AUC: `{test['pr_auc']:.3f}`" if test["pr_auc"] is not None else "- Test PR-AUC: unavailable",
-                f"- Test ROC-AUC: `{test['roc_auc']:.3f}`" if test["roc_auc"] is not None else "- Test ROC-AUC: unavailable",
+                f"- Test PR-AUC: `{test['pr_auc']:.3f}`"
+                if test["pr_auc"] is not None
+                else "- Test PR-AUC: unavailable",
+                f"- Test ROC-AUC: `{test['roc_auc']:.3f}`"
+                if test["roc_auc"] is not None
+                else "- Test ROC-AUC: unavailable",
                 f"- Positive class rate: `{test['positive_rate']:.3f}`",
                 f"- Confusion matrix `[tn, fp], [fn, tp]`: `{test['confusion_matrix']}`",
                 "",
@@ -280,7 +305,9 @@ def train_all(features_path: Path, models_dir: Path, reports_dir: Path) -> dict:
         "targets": {},
     }
     for target in TARGET_COLUMNS:
-        metrics["targets"][target] = train_target(target, splits, models_dir, reports_dir)
+        metrics["targets"][target] = train_target(
+            target, splits, models_dir, reports_dir
+        )
 
     config = {
         "feature_columns": FEATURE_COLUMNS,
@@ -294,14 +321,20 @@ def train_all(features_path: Path, models_dir: Path, reports_dir: Path) -> dict:
             for target in TARGET_COLUMNS
         },
     }
-    (models_dir / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
-    (reports_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    (models_dir / "config.json").write_text(
+        json.dumps(config, indent=2), encoding="utf-8"
+    )
+    (reports_dir / "metrics.json").write_text(
+        json.dumps(metrics, indent=2), encoding="utf-8"
+    )
     write_model_report(metrics, reports_dir / "model_report.md")
     return metrics
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train crypto market risk classifiers.")
+    parser = argparse.ArgumentParser(
+        description="Train crypto market risk classifiers."
+    )
     parser.add_argument("--features", type=Path, default=PROCESSED_FEATURES_PATH)
     parser.add_argument("--out", type=Path, default=MODELS_DIR)
     parser.add_argument("--reports", type=Path, default=REPORTS_DIR)

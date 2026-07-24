@@ -28,7 +28,9 @@ def test_train_all_writes_model_package(tmp_path, hourly_ohlcv_factory):
     assert metrics["splits"]["train_rows"] > 0
 
 
-def test_generated_reports_do_not_leak_local_project_paths(tmp_path, hourly_ohlcv_factory):
+def test_generated_reports_do_not_leak_local_project_paths(
+    tmp_path, hourly_ohlcv_factory
+):
     features_path = tmp_path / "features.parquet"
     models_dir = tmp_path / "models"
     reports_dir = tmp_path / "reports"

@@ -1,131 +1,162 @@
 # Crypto Market Risk Monitor
 
-Small ML dashboard for checking **crypto market risk** from free Binance public data.
+An interactive Streamlit dashboard and reproducible machine-learning pipeline
+for exploring elevated volatility and spike-risk conditions across four crypto
+assets.
 
-It does not say "buy" or "sell". It also does not try to predict the exact future price.
+The repository opens with a bundled **historical 2024 demo snapshot**—no API
+key, data download, or model retraining required.
 
-It does this:
+![Crypto Market Risk Monitor dashboard](assets/dashboard.png)
 
-- downloads free Binance `1h` OHLCV candles
-- builds technical features with pandas
-- creates next-hour volatility/spike-risk labels
-- compares simple models with XGBoost
-- saves the validation winner
-- shows latest risk status in a Streamlit dashboard
+> Educational portfolio demonstration only. It is not financial advice, a
+> trading signal, or an automated trading system.
 
-## Data Source
+## What the demo shows
 
-Chosen source: **Binance public market data**.
+- Historical risk scores for BTCUSDT, ETHUSDT, SOLUSDT, and BNBUSDT
+- Next-hour volatility-regime and spike-risk probabilities
+- A clear normal/warning/high-risk classification
+- Plain-language context for the selected snapshot
+- Price and risk history for each asset
+- Downloadable CSV risk snapshot
+- Honest held-out model metrics and limitations
 
-No API key is required for the default historical Binance archive path.
+## Run it locally
 
-Default assets:
-
-- `BTCUSDT`
-- `ETHUSDT`
-- `SOLUSDT`
-- `BNBUSDT`
-
-Default interval:
-
-- `1h`
-
-## Quick Start
+Python 3.11+ is recommended.
 
 ```bash
-python3 -m venv myvenv
-source myvenv/bin/activate
+git clone https://github.com/snikmas/Crypto-market-risk-monitor.git
+cd Crypto-market-risk-monitor
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Build data, features, models, and dashboard:
-
-```bash
-python -m src.data.fetch_binance
-python -m src.features.build
-python -m src.models.train
 streamlit run app.py
 ```
 
-## Pipeline
+Open `http://localhost:8501`. The tracked sample data and small saved model
+artifacts make the dashboard work immediately after installation.
+
+## Product modes
+
+| Mode | Purpose | Network required? |
+| --- | --- | --- |
+| Historical demo | Review the bundled 2024 dashboard and model results | No |
+| Rebuild features | Recreate engineered features from bundled raw candles | No |
+| Retrain | Recompare baselines and regenerate saved models/reports | No |
+| Refresh archive | Download another bounded Binance monthly dataset | Yes |
+
+The dashboard never describes the bundled snapshot as live or current.
+
+## Reproduce the pipeline
+
+Build features and retrain from the bundled sample:
+
+```bash
+python -m src.features.build
+python -m src.models.train
+```
+
+Download a different bounded archive sample:
+
+```bash
+python -m src.data.fetch_binance \
+  --symbols BTCUSDT ETHUSDT \
+  --interval 1h \
+  --start 2024-01 \
+  --end 2024-12
+```
+
+Binance's public monthly kline archive requires no API key. Retraining is a
+deliberate CLI action and never happens during dashboard startup.
+
+## How it works
 
 ```text
-Binance public 1h candles
-    -> normalize OHLCV schema
-    -> build features
-    -> create next-hour risk labels
-    -> chronological train/validation/test split
-    -> compare majority baseline, logistic regression, XGBoost
-    -> save selected models and reports
-    -> Streamlit dashboard
+Binance public hourly OHLCV
+        ↓
+schema normalization and per-asset feature engineering
+        ↓
+chronological train / validation / test split
+        ↓
+majority baseline vs logistic regression vs XGBoost
+        ↓
+validation-winner selection and held-out evaluation
+        ↓
+saved model bundle, reports, and Streamlit dashboard
 ```
 
-## What The App Shows
+The model uses returns, rolling volatility, relative volume, moving-average
+distance, and hour-of-day features. It estimates two labels:
 
-- current market risk table
-- risk status per asset
-- spike-risk probability
-- volatility-regime probability
-- recent price chart
-- historical risk score
-- selected model per target
+- **Volatility regime:** whether the following hour is unusually volatile
+- **Spike risk:** whether the following hour has an unusually large absolute move
 
-## Commands
+## Measured results
 
-Fetch default Binance sample:
+The bundled model report records:
+
+| Target | Model | Precision | Recall | F1 | ROC-AUC |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Volatility regime | XGBoost | 0.374 | 0.580 | 0.454 | 0.684 |
+| Spike risk | XGBoost | 0.230 | 0.603 | 0.333 | 0.729 |
+
+These results show limited signal—not reliable trading performance. False
+warnings and missed events are expected. See the [model
+card](docs/MODEL_CARD.md) for the intended-use boundary.
+
+## Project structure
+
+```text
+app.py                  Streamlit buyer-facing dashboard
+src/data/               Binance archive ingestion and schema
+src/features/           time-series feature and label generation
+src/models/             training, selection, persistence, and scoring
+models/                 bundled saved demo classifiers
+data/sample/            bundled historical candles
+reports/                machine-readable and human-readable evaluation
+tests/                  regression tests
+```
+
+More detail:
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data card](docs/DATA_CARD.md)
+- [Model card](docs/MODEL_CARD.md)
+- [Model report](reports/model_report.md)
+- [Release notes](RELEASE_NOTES.md)
+
+## Quality checks
 
 ```bash
-python -m src.data.fetch_binance
+python -m pytest -q
+python -m compileall -q src app.py tests
 ```
 
-Fetch a custom sample:
+GitHub Actions runs these checks on every push and pull request.
 
-```bash
-python -m src.data.fetch_binance --symbols BTCUSDT ETHUSDT --interval 1h --start 2024-01 --end 2024-12
-```
+## What can be customized for a client
 
-Build features:
+- Alternative market, business, or operational datasets
+- Private REST APIs and authenticated data sources
+- Client-specific risk definitions and thresholds
+- Branded dashboards, filters, and charts
+- Scheduled refresh workflows
+- CSV/PDF reporting and alert delivery
+- Deployment and access controls
 
-```bash
-python -m src.features.build
-```
-
-Train models:
-
-```bash
-python -m src.models.train
-```
-
-Run dashboard:
-
-```bash
-streamlit run app.py
-```
-
-## Generated Files
-
-- `data/sample/crypto_1h.parquet`
-- `data/processed/features.parquet`
-- `models/config.json`
-- `models/volatility_regime_model.joblib`
-- `models/spike_risk_model.joblib`
-- `reports/metrics.json`
-- `reports/model_report.md`
-
-## Validation
-
-```bash
-pytest
-python -m compileall src app.py
-```
+The transferable product is the full data-to-dashboard workflow; crypto is the
+safe public demonstration domain.
 
 ## Limitations
 
-- This is a risk monitor, not a trading bot.
-- It uses OHLCV only, not news/order-book/funding/on-chain data.
-- False warnings and missed risk events are expected.
-- Model quality depends on the selected data range and target definition.
+- The bundled dataset covers 2024 only.
+- Features use OHLCV, not news, order books, funding, or on-chain data.
+- Evaluation uses one chronological split rather than walk-forward validation.
+- Alert thresholds are demonstration choices, not financial risk limits.
+- The local demo is not a production monitoring service.
 
-## CV Description
+## License
 
-Built a multi-asset crypto market-risk dashboard using free Binance hourly OHLCV data, pandas, scikit-learn, XGBoost, and Streamlit. Implemented data ingestion, time-series feature engineering, chronological validation, model comparison, alert-threshold tuning, and reproducible reports.
+MIT. See [LICENSE](LICENSE).
