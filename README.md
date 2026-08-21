@@ -4,8 +4,8 @@ An interactive Streamlit dashboard and reproducible machine-learning pipeline
 for exploring elevated volatility and spike-risk conditions across four crypto
 assets.
 
-The repository opens with a bundled **historical 2024 demo snapshot**—no API
-key, data download, or model retraining required.
+The repository opens with a bundled **historical 2024 demo snapshot**. You do
+not need an API key, a data download, or model retraining to run it.
 
 ![Crypto Market Risk Monitor dashboard](assets/dashboard.png)
 
@@ -27,8 +27,8 @@ key, data download, or model retraining required.
 Python 3.11+ is recommended.
 
 ```bash
-git clone https://github.com/snikmas/Crypto-market-risk-monitor.git
-cd Crypto-market-risk-monitor
+git clone https://github.com/snikmas/crypto-market-risk-monitor.git
+cd crypto-market-risk-monitor
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -102,7 +102,7 @@ The bundled model report records:
 | Volatility regime | XGBoost | 0.374 | 0.580 | 0.454 | 0.684 |
 | Spike risk | XGBoost | 0.230 | 0.603 | 0.333 | 0.729 |
 
-These results show limited signal—not reliable trading performance. False
+These results show limited signal, not reliable trading performance. False
 warnings and missed events are expected. See the [model
 card](docs/MODEL_CARD.md) for the intended-use boundary.
 
